@@ -1,0 +1,14 @@
+[Unit]
+Description=ydotoold, virtual keyboard for whisper-ptt.sh
+# After the desktop login, because only then may the user write to /dev/uinput.
+PartOf=graphical-session.target
+After=graphical-session.target
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=/usr/bin/ydotoold --socket-path=%t/.ydotool_socket --socket-perm=0600
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

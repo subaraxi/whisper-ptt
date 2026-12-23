@@ -1,0 +1,15 @@
+[Unit]
+Description=whisper-server on the GPU, keeps the speech model loaded for whisper-ptt.sh
+PartOf=graphical-session.target
+After=graphical-session.target
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=%h/tools/whisper.cpp/build-vulkan/bin/whisper-server --model %h/tools/whisper.cpp/models/ggml-large-v3-turbo-q5_0.bin --host 127.0.0.1 --port 8178 --language auto
+# Warm up: the first request after a start takes about 6 s, so make it here and not on your first dictation.
+ExecStartPost=-/usr/bin/sh -c 'for i in $(seq 100); do curl -fs --max-time 1 http://127.0.0.1:8178/health && break; sleep 0.1; done; curl -fsS --max-time 15 -o /dev/null -F file=@%h/tools/whisper.cpp/samples/jfk.wav -F language=auto http://127.0.0.1:8178/inference'
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

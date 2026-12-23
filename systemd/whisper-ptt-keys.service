@@ -1,0 +1,19 @@
+[Unit]
+Description=Hold to talk: owns the dictation key (PgUp) for whisper-ptt.sh
+PartOf=graphical-session.target
+After=graphical-session.target
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=%h/tools/whisper-ptt-keys.py
+# Without this file whisper-ptt.sh expects two presses.
+ExecStopPost=/usr/bin/rm -f %t/whisper-ptt/key
+Restart=always
+RestartSec=1
+# 2 = another shortcut already uses the key. Trying again would not help.
+RestartPreventExitStatus=2
+# wl-copy keeps running after a paste and holds the clipboard, so do not kill it.
+KillMode=process
+
+[Install]
+WantedBy=graphical-session.target
